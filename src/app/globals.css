@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Premium Orange Palette */
+  --primary: #FF6A00;
+  --primary-gradient: linear-gradient(135deg, #FF8C00 0%, #FF5500 100%);
+
+  /* Nuanced Grays */
+  --background: #FAFAF9;
+  /* Warm off-white */
+  --surface: #FFFFFF;
+  --surface-secondary: #F4F4F5;
+
+  /* Typography */
+  --text: #18181B;
+  /* Almost black */
+  --muted-text: #71717A;
+  --border: #E4E4E7;
+
+  /* Shadows */
+  --shadow-card: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-float: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom Components Utility Classes */
+@layer components {
+  .btn-primary {
+    @apply w-full bg-[#FF6A00] text-white font-semibold py-4 rounded-full shadow-lg hover:opacity-90 active:scale-[0.98] transition-transform flex items-center justify-center gap-2;
+    background: var(--primary-gradient);
+  }
+
+  .btn-secondary {
+    @apply w-full bg-[#F4F4F5] text-[#18181B] font-medium py-3 rounded-full hover:bg-gray-200 transition-colors flex items-center justify-center gap-2;
+  }
+
+  .input-field {
+    @apply w-full bg-[#F4F4F5] border-none rounded-2xl p-4 text-[#18181B] placeholder-gray-400 focus:ring-2 focus:ring-[#FF6A00]/20 focus:outline-none transition-all;
+  }
+
+  .card {
+    @apply bg-white rounded-3xl p-4 shadow-sm border border-gray-100;
+  }
+
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+}
