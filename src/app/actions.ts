@@ -58,7 +58,7 @@ export async function createMuseumSession(museumId: string) {
     }, museumId).then((res) => {
         if (res.error) throw new Error(res.error) // For redirect behavior in form action, we might throw or handle differently
         revalidatePath('/log')
-        redirect('/log')
+        redirect('/scan')
     })
 }
 
@@ -127,4 +127,20 @@ export async function createMuseum(formData: FormData) {
 
     revalidatePath('/log')
     redirect('/log')
+}
+
+export async function getSessionArtworks(sessionId: string) {
+    const supabase = await createClient()
+    const { data, error } = await supabase
+        .from('artworks')
+        .select('*')
+        .eq('session_id', sessionId)
+        .order('created_at', { ascending: false })
+
+    if (error) {
+        console.error('Error fetching session artworks:', error)
+        return []
+    }
+
+    return data
 }

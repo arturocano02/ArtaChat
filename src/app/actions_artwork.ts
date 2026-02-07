@@ -13,6 +13,8 @@ const CreateArtworkSchema = z.object({
     labelText: z.string().max(2000).optional() // Reasonable limit for label text
 })
 
+import { parseLabelText } from './actions_ai'
+
 export async function createArtwork(data: {
     museumId: string
     sessionId: string
@@ -22,6 +24,12 @@ export async function createArtwork(data: {
     return authenticatedAction(CreateArtworkSchema, async (input, userId) => {
         const supabase = await createClient()
         const { museumId, sessionId, imagePath, labelText } = input
+
+        // Parse label text with AI to extract metadata
+        let parsedData = null
+        if (labelText) {
+            parsedData = await parseLabelText(labelText)
+        }
 
         // Public URL construction (assuming 'artworks' bucket is public)
         const imageUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/artworks/${imagePath}`
@@ -34,8 +42,11 @@ export async function createArtwork(data: {
                 created_by_user_id: userId,
                 image_url: imageUrl,
                 label_text: labelText,
-                title: 'Untitled Artwork',
-                artist: 'Unknown Artist'
+                title: parsedData?.title || 'Untitled Artwork',
+                artist: parsedData?.artist || 'Unknown Artist',
+                year: parsedData?.year || null,
+                medium: parsedData?.medium || null,
+                description: parsedData?.description || null,
             })
             .select()
             .single()
@@ -52,4 +63,24 @@ export async function createArtwork(data: {
             redirect(`/artwork/${res.data.id}`)
         }
     })
+}
+
+export async function getArtwork(id: string) {
+    const supabase = await createClient()
+    const { data, error } = await supabase
+        .from('artworks')
+        .select(`
+            *,
+            museum:museums(name, city),
+            creator:created_by_user_id(full_name)
+        `)
+        .eq('id', id)
+        .single()
+
+    if (error) {
+        console.error('Error fetching artwork:', error)
+        return null
+    }
+
+    return data
 }

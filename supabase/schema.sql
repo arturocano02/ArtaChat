@@ -205,3 +205,12 @@ begin
     ('The National Gallery', 'London', 'United Kingdom', true, 'A collection of over 2,300 paintings dating from the mid-13th century to 1900.');
   end if;
 end $$;
+
+-- ==========================================
+-- SELF-HEALING / BACKFILL
+-- ==========================================
+-- Ensure any existing users have a profile row
+insert into public.profiles (id, full_name, role)
+select id, raw_user_meta_data->>'full_name', 'user'
+from auth.users
+on conflict (id) do nothing;
